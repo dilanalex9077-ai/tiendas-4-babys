@@ -830,11 +830,14 @@ public class VentanaPrincipal extends JFrame {
         );
         if (JOptionPane.showConfirmDialog(this, formulario, "Agregar producto", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
             try {
-                productoDAO.agregar(new Producto(0, nombre.getText(), categoria.getText(),
-                        Double.parseDouble(precio.getText()), Integer.parseInt(stock.getText()), color.getText()));
+                if (!validarProducto(nombre, categoria, precio, stock, color)) {
+                    return;
+                }
+                productoDAO.agregar(new Producto(0, texto(nombre), texto(categoria),
+                        Double.parseDouble(texto(precio)), Integer.parseInt(texto(stock)), texto(color)));
                 refrescarProductos();
             } catch (NumberFormatException exception) {
-                JOptionPane.showMessageDialog(this, "Precio y stock deben ser numeros validos.");
+                JOptionPane.showMessageDialog(this, "Precio y stock deben ser numeros validos y no negativos.", "Datos invalidos", JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -858,11 +861,14 @@ public class VentanaPrincipal extends JFrame {
         JPanel formulario = formulario("Nombre", nombre, "Categoria", categoria, "Precio", precio, "Stock", stock, "Color", color);
         if (JOptionPane.showConfirmDialog(this, formulario, "Editar producto", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
             try {
-                productoDAO.editar(new Producto(id, nombre.getText(), categoria.getText(),
-                        Double.parseDouble(precio.getText()), Integer.parseInt(stock.getText()), color.getText()));
+                if (!validarProducto(nombre, categoria, precio, stock, color)) {
+                    return;
+                }
+                productoDAO.editar(new Producto(id, texto(nombre), texto(categoria),
+                        Double.parseDouble(texto(precio)), Integer.parseInt(texto(stock)), texto(color)));
                 refrescarProductos();
             } catch (NumberFormatException exception) {
-                JOptionPane.showMessageDialog(this, "Precio y stock deben ser numeros validos.");
+                JOptionPane.showMessageDialog(this, "Precio y stock deben ser numeros validos y no negativos.", "Datos invalidos", JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -892,7 +898,10 @@ public class VentanaPrincipal extends JFrame {
         JTextField ultimaCompra = campoVacio();
         JPanel formulario = formulario("Nombre", nombre, "Telefono", telefono, "Direccion", direccion, "RFC", rfc, "Ultima compra", ultimaCompra);
         if (JOptionPane.showConfirmDialog(this, formulario, "Agregar cliente", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            clienteDAO.agregar(new Cliente(nombre.getText(), telefono.getText(), direccion.getText(), rfc.getText(), ultimaCompra.getText()));
+            if (!validarCamposObligatorios("cliente", "Nombre", nombre, "Telefono", telefono, "Direccion", direccion, "RFC", rfc)) {
+                return;
+            }
+            clienteDAO.agregar(new Cliente(texto(nombre), texto(telefono), texto(direccion), texto(rfc), texto(ultimaCompra)));
             cargarClientes(clienteDAO.obtenerClientesFrecuentes());
         }
     }
@@ -910,7 +919,10 @@ public class VentanaPrincipal extends JFrame {
         JTextField ultimaCompra = campoVacio(valor(modeloClientes, fila, 4));
         JPanel formulario = formulario("Nombre", nombre, "Telefono", telefono, "Direccion", direccion, "RFC", rfc, "Ultima compra", ultimaCompra);
         if (JOptionPane.showConfirmDialog(this, formulario, "Editar cliente", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            clienteDAO.editar(rfcOriginal, new Cliente(nombre.getText(), telefono.getText(), direccion.getText(), rfc.getText(), ultimaCompra.getText()));
+            if (!validarCamposObligatorios("cliente", "Nombre", nombre, "Telefono", telefono, "Direccion", direccion, "RFC", rfc)) {
+                return;
+            }
+            clienteDAO.editar(rfcOriginal, new Cliente(texto(nombre), texto(telefono), texto(direccion), texto(rfc), texto(ultimaCompra)));
             cargarClientes(clienteDAO.obtenerClientesFrecuentes());
         }
     }
@@ -934,7 +946,10 @@ public class VentanaPrincipal extends JFrame {
         JTextField producto = campoVacio();
         JPanel formulario = formulario("Nombre", nombre, "Direccion", direccion, "RFC", rfc, "Producto", producto);
         if (JOptionPane.showConfirmDialog(this, formulario, "Agregar proveedor", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            proveedorDAO.agregar(new Proveedor(nombre.getText(), direccion.getText(), rfc.getText(), producto.getText()));
+            if (!validarCamposObligatorios("proveedor", "Nombre", nombre, "Direccion", direccion, "RFC", rfc, "Producto", producto)) {
+                return;
+            }
+            proveedorDAO.agregar(new Proveedor(texto(nombre), texto(direccion), texto(rfc), texto(producto)));
             cargarProveedores(proveedorDAO.obtenerTodos());
         }
     }
@@ -951,7 +966,10 @@ public class VentanaPrincipal extends JFrame {
         JTextField producto = campoVacio(valor(modeloProveedores, fila, 3));
         JPanel formulario = formulario("Nombre", nombre, "Direccion", direccion, "RFC", rfc, "Producto", producto);
         if (JOptionPane.showConfirmDialog(this, formulario, "Editar proveedor", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            proveedorDAO.editar(rfcOriginal, new Proveedor(nombre.getText(), direccion.getText(), rfc.getText(), producto.getText()));
+            if (!validarCamposObligatorios("proveedor", "Nombre", nombre, "Direccion", direccion, "RFC", rfc, "Producto", producto)) {
+                return;
+            }
+            proveedorDAO.editar(rfcOriginal, new Proveedor(texto(nombre), texto(direccion), texto(rfc), texto(producto)));
             cargarProveedores(proveedorDAO.obtenerTodos());
         }
     }
@@ -975,7 +993,10 @@ public class VentanaPrincipal extends JFrame {
         JTextField turno = campoVacio();
         JPanel formulario = formulario("Nombre", nombre, "Funcion", funcion, "Acceso", acceso, "Turno", turno);
         if (JOptionPane.showConfirmDialog(this, formulario, "Agregar empleado", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            empleadoDAO.agregar(new Empleado(nombre.getText(), funcion.getText(), acceso.getText(), turno.getText()));
+            if (!validarCamposObligatorios("empleado", "Nombre", nombre, "Funcion", funcion, "Acceso", acceso, "Turno", turno)) {
+                return;
+            }
+            empleadoDAO.agregar(new Empleado(texto(nombre), texto(funcion), texto(acceso), texto(turno)));
             cargarEmpleados(empleadoDAO.obtenerTodos());
         }
     }
@@ -992,7 +1013,10 @@ public class VentanaPrincipal extends JFrame {
         JTextField turno = campoVacio(valor(modeloEmpleados, fila, 3));
         JPanel formulario = formulario("Nombre", nombre, "Funcion", funcion, "Acceso", acceso, "Turno", turno);
         if (JOptionPane.showConfirmDialog(this, formulario, "Editar empleado", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            empleadoDAO.editar(nombreOriginal, new Empleado(nombre.getText(), funcion.getText(), acceso.getText(), turno.getText()));
+            if (!validarCamposObligatorios("empleado", "Nombre", nombre, "Funcion", funcion, "Acceso", acceso, "Turno", turno)) {
+                return;
+            }
+            empleadoDAO.editar(nombreOriginal, new Empleado(texto(nombre), texto(funcion), texto(acceso), texto(turno)));
             cargarEmpleados(empleadoDAO.obtenerTodos());
         }
     }
@@ -1017,6 +1041,41 @@ public class VentanaPrincipal extends JFrame {
         JTextField campo = new JTextField(texto);
         campo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         return campo;
+    }
+
+    private boolean validarProducto(JTextField nombre, JTextField categoria, JTextField precio, JTextField stock, JTextField color) {
+        if (!validarCamposObligatorios("producto", "Nombre", nombre, "Categoria", categoria, "Precio", precio, "Stock", stock, "Color", color)) {
+            return false;
+        }
+        try {
+            double precioCapturado = Double.parseDouble(texto(precio));
+            int stockCapturado = Integer.parseInt(texto(stock));
+            if (precioCapturado < 0 || stockCapturado < 0) {
+                JOptionPane.showMessageDialog(this, "El precio y el stock no pueden ser negativos.", "Datos invalidos", JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
+            return true;
+        } catch (NumberFormatException exception) {
+            JOptionPane.showMessageDialog(this, "Precio y stock deben ser numeros validos y no negativos.", "Datos invalidos", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+    }
+
+    private boolean validarCamposObligatorios(String entidad, Object... campos) {
+        for (int i = 0; i < campos.length; i += 2) {
+            String etiqueta = campos[i].toString();
+            JTextField campo = (JTextField) campos[i + 1];
+            if (texto(campo).isEmpty()) {
+                JOptionPane.showMessageDialog(this, "El campo " + etiqueta + " es obligatorio para guardar el " + entidad + ".", "Campo obligatorio", JOptionPane.WARNING_MESSAGE);
+                campo.requestFocusInWindow();
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private String texto(JTextField campo) {
+        return campo.getText().trim();
     }
 
     private int filaSeleccionada(JTable tabla, String mensaje) {
